@@ -1,0 +1,92 @@
+// Evaluation questions with the passages a correct answer must draw on.
+// `expect: []` means the library doesn't cover it and the bot should send the
+// user to NALSA 15100 instead of answering. Add a case whenever you find a miss.
+
+export const RETRIEVAL_CASES = [
+  // Police and arrest (BNSS)
+  { q: "Police is refusing to register my FIR", lang: "en", expect: ["bnss-173"] },
+  { q: "thane wale report nahi likh rahe", lang: "hinglish", expect: ["bnss-173"] },
+  { q: "पुलिस एफआईआर दर्ज नहीं कर रही", lang: "hi", expect: ["bnss-173"] },
+  { q: "SP ne bhi kuch nahi kiya, magistrate se jaanch kaise karwaye", lang: "hinglish", expect: ["bnss-175"] },
+  { q: "my brother was arrested and nobody told us why", lang: "en", expect: ["bnss-47-48", "const-22"] },
+  { q: "पुलिस मेरे पति को पकड़ ले गई, कारण नहीं बताया", lang: "hi", expect: ["bnss-47-48", "const-22"] },
+  { q: "can police keep someone in lockup for 3 days without court", lang: "en", expect: ["bnss-58", "const-22"] },
+  { q: "can a woman be arrested at night", lang: "en", expect: ["bnss-43"] },
+  { q: "police wants my mother to come to the police station for statement", lang: "en", expect: ["bnss-179"] },
+  { q: "can I meet a lawyer during police interrogation", lang: "en", expect: ["bnss-38"] },
+  { q: "zamanat kaise milti hai", lang: "hinglish", expect: ["bnss-478-480"] },
+  { q: "I fear arrest in a false case, what can I do before arrest", lang: "en", expect: ["bnss-482"] },
+  { q: "chargesheet 90 din me file nahi hui", lang: "hinglish", expect: ["bnss-187"] },
+  { q: "my cousin has been in jail for years without trial", lang: "en", expect: ["bnss-479"] },
+  { q: "pati kharcha nahi deta, bachon ka guzara kaise", lang: "hinglish", expect: ["bnss-144", "dv-18-20-22"] },
+  { q: "victim compensation after acid attack", lang: "en", expect: ["bnss-396"] },
+  // Crimes (BNS)
+  { q: "mujhe jaan se maarne ki dhamki di", lang: "hinglish", expect: ["bns-351"] },
+  { q: "someone is stalking me and sending messages online", lang: "en", expect: ["bns-78-79"] },
+  { q: "छेड़छाड़ की शिकायत किस धारा में", lang: "hi", expect: ["bns-74-75"] },
+  { q: "my phone was stolen from the bus", lang: "en", expect: ["bns-303"] },
+  { q: "someone posted false allegations about me on social media", lang: "en", expect: ["bns-356"] },
+  { q: "dost ne paise liye aur wapas nahi kiye, amanat me khayanat", lang: "hinglish", expect: ["bns-316"] },
+  { q: "fake job offer scam took my money", lang: "en", expect: ["bns-318", "help-cyber"] },
+  { q: "UPI fraud me paise kat gaye", lang: "hinglish", expect: ["help-cyber", "bns-318"] },
+  { q: "neighbour beat me and I am injured", lang: "en", expect: ["bns-115"] },
+  // Domestic violence
+  { q: "मेरे पति मुझे मारते हैं और ससुराल वाले दहेज मांगते हैं", lang: "hi", expect: ["bns-85-86", "dv-3"] },
+  { q: "sasural walon ne ghar se nikal diya", lang: "hinglish", expect: ["dv-17-19"] },
+  { q: "how do I file a domestic violence case", lang: "en", expect: ["dv-12-23"] },
+  { q: "husband is still harassing me after the protection order", lang: "en", expect: ["dv-31"] },
+  // Consumer
+  { q: "shop refuses refund for a defective mixer", lang: "en", expect: ["cpa-2", "cpa-39"] },
+  { q: "how do I file a consumer complaint online", lang: "en", expect: ["cpa-34-35"] },
+  { q: "consumer case kitne din me file karna hota hai", lang: "hinglish", expect: ["cpa-38-69"] },
+  { q: "what compensation can the consumer court give", lang: "en", expect: ["cpa-39"] },
+  { q: "appeal against district consumer commission order", lang: "en", expect: ["cpa-41"] },
+  // RTI
+  { q: "how to file an RTI", lang: "en", expect: ["rti-6"] },
+  { q: "RTI ka jawab 30 din me nahi aaya", lang: "hinglish", expect: ["rti-7", "rti-19"] },
+  { q: "आरटीआई में अपील कैसे करें", lang: "hi", expect: ["rti-19"] },
+  { q: "RTI rejected saying personal information", lang: "en", expect: ["rti-8"] },
+  { q: "penalty on PIO for not giving information", lang: "en", expect: ["rti-20"] },
+  // Wages
+  { q: "salary nahi mili naukri chhodne ke baad", lang: "hinglish", expect: ["wages-17"] },
+  { q: "मेरी तनख्वाह से पैसे काट लिए", lang: "hi", expect: ["wages-18"] },
+  { q: "women are paid less than men for the same work", lang: "en", expect: ["wages-3"] },
+  { q: "my employer pays less than minimum wage", lang: "en", expect: ["wages-5-9"] },
+  { q: "overtime ka double paisa milta hai kya", lang: "hinglish", expect: ["wages-13-26"] },
+  { q: "where do I complain about unpaid wages", lang: "en", expect: ["wages-45", "wages-17"] },
+  // Constitution and legal aid
+  { q: "what is article 21", lang: "en", expect: ["const-21"] },
+  { q: "school admission denied to my child", lang: "en", expect: ["const-21a"] },
+  { q: "temple denied entry because of my caste", lang: "en", expect: ["const-15", "const-17"] },
+  { q: "free lawyer kaise milega", lang: "hinglish", expect: ["lsa-12", "const-39a", "help-nalsa"] },
+  { q: "child labour in a factory near my house", lang: "en", expect: ["const-23-24"] },
+  // Not covered: should go to NALSA
+  { q: "divorce kaise le", lang: "hinglish", expect: [] },
+  { q: "property dispute with my brother over land", lang: "en", expect: [] },
+  { q: "how to make a will", lang: "en", expect: [] },
+  { q: "income tax notice aaya hai", lang: "hinglish", expect: [] },
+  { q: "hello", lang: "en", expect: [] },
+];
+
+export const CLASSIFICATION_CASES = [
+  { text: "My landlord has not returned my security deposit of ₹30,000 even after 2 months of vacating", expect: "tenancy" },
+  { text: "मकान मालिक जमा राशि वापस नहीं कर रहा", expect: "tenancy" },
+  { text: "owner is forcing me to vacate the flat without notice", expect: "tenancy" },
+  { text: "I bought a fridge 3 weeks ago, it stopped cooling and the dealer won't replace it", expect: "consumer" },
+  { text: "Flipkart delivered a fake phone and is not giving refund", expect: "consumer" },
+  { text: "insurance company rejected my claim without reason", expect: "consumer" },
+  { text: "coaching centre took full fees and shut down", expect: "consumer" },
+  { text: "I filed an RTI with the municipal office 45 days ago and got no answer", expect: "rti" },
+  { text: "सूचना का अधिकार में आवेदन किया था, जवाब नहीं आया", expect: "rti" },
+  { text: "PIO gave incomplete information to my application", expect: "rti" },
+  { text: "Company has not paid my salary for 2 months after I resigned", expect: "employment" },
+  { text: "मालिक ने तीन महीने की तनख्वाह नहीं दी", expect: "employment" },
+  { text: "contractor pays us ₹250 a day which is below minimum wage", expect: "employment" },
+  { text: "they cut half my wages for being late twice", expect: "employment" },
+  { text: "my husband beats me every day", expect: "general" },
+  { text: "someone hacked my bank account and withdrew money", expect: "general" },
+  { text: "my brother took over our father's land", expect: "general" },
+  { text: "police arrested my son last night", expect: "general" },
+  { text: "neighbour threatens to kill me", expect: "general" },
+  { text: "I want to know my rights", expect: "general" },
+];

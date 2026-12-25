@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CaseProvider } from "./context/CaseContext";
 import AppLayout from "./components/AppLayout";
 import StepGuard from "./components/StepGuard";
@@ -10,18 +10,27 @@ import Step3Guidance from "./pages/Step3Guidance";
 import Step4Document from "./pages/Step4Document";
 import Step5Tracker from "./pages/Step5Tracker";
 import Complete from "./pages/Complete";
+import Dashboard from "./pages/Dashboard";
+import Saathi from "./pages/Saathi";
+import Evaluation from "./pages/Evaluation";
+
+// The hosted preview runs inside a frame that can't change the URL path.
+const Router = import.meta.env?.VITE_PREVIEW === "1" ? MemoryRouter : BrowserRouter;
 
 export default function App() {
   return (
     <CaseProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
 
           <Route path="/app" element={<AppLayout />}>
-            <Route index element={<Navigate to="step-1" replace />} />
+                        <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="saathi" element={<Saathi />} />
+            <Route path="evaluation" element={<Evaluation />} />
             <Route path="step-1" element={<Step1Query />} />
             <Route
               path="step-2"
@@ -44,7 +53,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </CaseProvider>
   );
 }

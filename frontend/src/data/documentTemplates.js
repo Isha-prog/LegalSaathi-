@@ -100,7 +100,7 @@ export function buildDocument(categoryKey, extracted, user, lang) {
         body: [
           `Dear Sir/Madam,`,
           `This is to bring to your attention that wages amounting to ${amount} due to me remain unpaid as of this date.`,
-          `Under the Payment of Wages Act, 1936, I am entitled to timely payment of wages earned. I request that the outstanding amount be cleared within 15 days of this notice.`,
+          `Under Section 17 of the Code on Wages, 2019, wages must be paid on time, and dues on leaving must be paid within two working days. I request that the outstanding amount be cleared within 15 days of this notice.`,
           `Should this not be resolved, I will be compelled to file a claim with the Labour Commissioner's office.`,
         ],
       },
@@ -111,7 +111,7 @@ export function buildDocument(categoryKey, extracted, user, lang) {
         body: [
           `महोदय/महोदया,`,
           `यह आपके ध्यान में लाना चाहता/चाहती हूं कि मुझे देय ${amount} का वेतन अभी तक अवैतनिक है।`,
-          `वेतन भुगतान अधिनियम, 1936 के तहत, मुझे अर्जित वेतन का समय पर भुगतान पाने का अधिकार है। मैं अनुरोध करता/करती हूं कि इस सूचना के 15 दिनों के भीतर बकाया राशि का भुगतान किया जाए।`,
+          `वेतन संहिता, 2019 की धारा 17 के तहत वेतन समय पर देना होगा, और नौकरी छोड़ने पर बकाया दो कार्य दिवसों में देना होगा। मैं अनुरोध करता/करती हूं कि इस सूचना के 15 दिनों के भीतर बकाया राशि का भुगतान किया जाए।`,
           `समाधान न होने पर, मुझे श्रम आयुक्त कार्यालय में दावा दायर करना होगा।`,
         ],
       },

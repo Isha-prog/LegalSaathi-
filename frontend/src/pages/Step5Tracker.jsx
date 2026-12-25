@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useCase } from "../context/CaseContext";
 import { i18n } from "../i18n";
+import Deadlines from "../components/Deadlines";
 
 const STAGE_KEYS = ["draft", "filed", "under_process", "resolved"];
 
@@ -47,6 +48,8 @@ export default function Step5Tracker() {
           <span className="tag">{category.authority[lang]}</span>
         </div>
       )}
+
+      <Deadlines />
 
       <div className="ledger">
         {STAGE_KEYS.map((stage, i) => {

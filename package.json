@@ -1,0 +1,18 @@
+{
+  "name": "legalsaathi",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "LegalSaathi: guided legal help with a grounded voice bot. Vercel serverless API + Vite frontend.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "npm run build --prefix frontend",
+    "kb:check": "node scripts/kb-check.mjs",
+    "test:api": "node scripts/api-smoke.mjs && node scripts/api-smoke2.mjs",
+    "kb:embed": "node --env-file=.env.local scripts/kb-embed.mjs",
+    "eval": "node scripts/eval.mjs"
+  },
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
+}

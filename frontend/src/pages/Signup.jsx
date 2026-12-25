@@ -6,7 +6,7 @@ import PortalShell from "../components/PortalShell";
 import PortalHeroCopy from "../components/PortalHeroCopy";
 
 export default function Signup() {
-  const { lang, setUser } = useCase();
+  const { lang, authenticate } = useCase();
   const t = i18n[lang];
   const navigate = useNavigate();
 
@@ -16,6 +16,7 @@ export default function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
   function validate() {
     const errs = {};
@@ -28,22 +29,27 @@ export default function Signup() {
     return errs;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const errs = validate();
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
-    // Mocked signup — no backend yet. Swap this for a real API call later.
-    setUser({ email, name });
-    navigate("/app/step-1");
+    setSubmitting(true);
+    const result = await authenticate("signup", { name, email, password });
+    setSubmitting(false);
+    if (result.error) {
+      setErrors({ form: result.error === "EMAIL_TAKEN" ? t.errEmailTaken : t.errServer });
+      return;
+    }
+    navigate("/app/dashboard");
   }
 
   return (
     <PortalShell>
       <section className="portal-hero" id="home">
         <div className="portal-hero-inner">
-          <PortalHeroCopy />
+                  <PortalHeroCopy showCtas={false} />
 
           <div className="portal-card">
             <div className="portal-card-head">
@@ -87,7 +93,10 @@ export default function Signup() {
                   {errors.confirmPassword && <div className="field-error">{errors.confirmPassword}</div>}
                 </div>
 
-                <button type="submit" className="auth-submit">{t.signupBtn}</button>
+                {errors.form && <div className="form-error" role="alert">{errors.form}</div>}
+                <button type="submit" className="auth-submit" disabled={submitting}>
+                  {submitting ? t.pleaseWait : t.signupBtn}
+                </button>
               </form>
 
               <div className="card-register">

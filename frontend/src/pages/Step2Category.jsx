@@ -26,7 +26,7 @@ export default function Step2Category() {
   }
 
   function handlePickAlternate(key) {
-    setCategory(CATEGORIES[key]);
+    setCategory({ ...CATEGORIES[key], confidence: 100, level: "high", reason: null, method: "manual" });
   }
 
   return (
@@ -58,7 +58,11 @@ export default function Step2Category() {
               <div className={`conf-bar-fill ${cat.level !== "high" ? cat.level : ""}`} style={{ width: `${cat.confidence}%` }}></div>
             </div>
           </div>
+          {cat.reason && <p className="verdict-reason">{cat.reason}</p>}
           <p>{cat.authority[lang]} · {cat.fee[lang]} · {cat.deadline[lang]}</p>
+          <span className={`method-badge ${cat.method || "rules"}`}>
+            {cat.method === "ai" ? (lang === "hi" ? "AI द्वारा वर्गीकृत" : "Classified by AI") : cat.method === "manual" ? (lang === "hi" ? "आपने चुना" : "Chosen by you") : (lang === "hi" ? "कीवर्ड मिलान" : "Keyword match")}
+          </span>
         </div>
       </div>
 

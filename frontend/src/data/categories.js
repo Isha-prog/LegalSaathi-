@@ -66,8 +66,8 @@ export const CATEGORIES = {
     confidence: 74,
     level: "medium",
     statute: {
-      en: "Payment of Wages Act, 1936 and Industrial Disputes Act, 1947 govern wage recovery and wrongful termination claims — the exact process depends on your employment terms and state rules.",
-      hi: "वेतन भुगतान अधिनियम, 1936 और औद्योगिक विवाद अधिनियम, 1947 वेतन वसूली और गलत बर्खास्तगी से जुड़े मामलों को नियंत्रित करते हैं — सटीक प्रक्रिया आपकी नौकरी की शर्तों और राज्य नियमों पर निर्भर करती है।",
+      en: "Code on Wages, 2019 (in force from 21 November 2025), Sections 17 and 45 — wages must be paid on time, final dues within two working days of leaving, and unpaid wages can be claimed before the authority within three years.",
+      hi: "वेतन संहिता, 2019 (21 नवंबर 2025 से लागू), धारा 17 और 45 — वेतन समय पर देना होगा, नौकरी छोड़ने के दो कार्य दिवसों में अंतिम बकाया, और बकाया वेतन का दावा तीन वर्ष के भीतर प्राधिकारी के सामने किया जा सकता है।",
     },
     authority: { en: "Labour Commissioner's Office (state-specific)", hi: "श्रम आयुक्त कार्यालय (राज्य अनुसार)" },
     fee: { en: "Usually free to file", hi: "दाखिल करना सामान्यतः निःशुल्क" },

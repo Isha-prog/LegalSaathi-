@@ -1,36 +1,24 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCase } from "../context/CaseContext";
 import { i18n } from "../i18n";
+import { EXAMPLE_ISSUES } from "../data/exampleIssues";
+import { CATEGORIES } from "../data/categories";
+import { analyzeRules } from "../legal/extract";
+import { api } from "../lib/api";
 
-function extract(text, lang) {
-  const t = text.toLowerCase();
-
-  const amountMatch = text.match(/₹\s?[\d,]+/);
-  const amount = amountMatch ? [amountMatch[0].replace(/\s/, "")] : [];
-
-  let issue = [];
-  let issueKeys = [];
-  if (/landlord|deposit|rent|tenant|flat|eviction/.test(t)) { issue.push(lang === "hi" ? "किराया / जमा राशि विवाद" : "Tenancy / deposit dispute"); issueKeys.push("tenancy"); }
-  if (/refund|seller|product|defect|broken|warranty/.test(t)) { issue.push(lang === "hi" ? "उपभोक्ता शिकायत" : "Consumer complaint"); issueKeys.push("consumer"); }
-  if (/rti|information act|no reply|no response/.test(t)) { issue.push(lang === "hi" ? "RTI में देरी" : "RTI delay"); issueKeys.push("rti"); }
-  if (/salary|wage|employer|termination|fired/.test(t)) { issue.push(lang === "hi" ? "वेतन / नौकरी विवाद" : "Wage / employment dispute"); issueKeys.push("employment"); }
-  if (issue.length === 0 && text.trim().length > 0) { issue.push(lang === "hi" ? "सामान्य शिकायत" : "General grievance"); issueKeys.push("general"); }
-
-  let party = [];
-  if (/landlord/.test(t)) party.push(lang === "hi" ? "मकान मालिक" : "Landlord");
-  if (/seller|shop|store|company/.test(t)) party.push(lang === "hi" ? "विक्रेता / दुकान" : "Seller / shop");
-  if (/employer|office/.test(t)) party.push(lang === "hi" ? "नियोक्ता" : "Employer");
-  if (/rti/.test(t) && /authority|department|office/.test(t)) party.push(lang === "hi" ? "सरकारी विभाग" : "Government department");
-
-  let time = [];
-  const dayMatch = text.match(/(\d+)\s*(day|days|din)/i);
-  const monthMatch = text.match(/(\d+)\s*(month|months|mahine)/i);
-  if (dayMatch) time.push(lang === "hi" ? `${dayMatch[1]} दिन` : `${dayMatch[1]} days`);
-  else if (monthMatch) time.push(lang === "hi" ? `${monthMatch[1]} महीने` : `${monthMatch[1]} months`);
-
-  return { issue, issueKeys, amount, party, time };
-}
+const AI_T = {
+  en: {
+    byAi: "Read by AI", byRules: "Keyword match (AI not connected)",
+    summary: "What we understood", urgency: { high: "Urgent", medium: "Needs attention soon", low: "Not urgent" },
+    keyDate: "Key date", clarify: "One question to get this right", answerPh: "Your answer", reanalyze: "Add answer and analyse again",
+  },
+  hi: {
+    byAi: "AI ने पढ़ा", byRules: "कीवर्ड मिलान (AI जुड़ा नहीं)",
+    summary: "हमने क्या समझा", urgency: { high: "तुरंत ध्यान दें", medium: "जल्द ध्यान दें", low: "जल्दी नहीं" },
+    keyDate: "मुख्य तारीख़", clarify: "सही समझने के लिए एक सवाल", answerPh: "आपका जवाब", reanalyze: "जवाब जोड़कर फिर से जाँचें",
+  },
+};
 
 function TagRow({ items, emptyLabel }) {
   if (!items || items.length === 0) {
@@ -44,29 +32,65 @@ function TagRow({ items, emptyLabel }) {
 }
 
 export default function Step1Query() {
-  const { lang, queryText, setQueryText, extracted, setExtracted, unlockUpTo } = useCase();
+  const { lang, queryText, setQueryText, extracted, setExtracted, unlockUpTo, setCategory, analysis, setAnalysis, setKeyDate, setGuidanceDone, setDocument } = useCase();
+  const at = AI_T[lang];
+  const [clarifyAnswer, setClarifyAnswer] = useState("");
   const t = i18n[lang];
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
+  const textareaRef = useRef(null);
 
   function handleExampleClick(text) {
     setQueryText(text);
   }
 
-  function handleAnalyze() {
-    if (queryText.trim().length < 8) {
+  // Tapping a suggestion fills the box, scrolls to it and puts the cursor there.
+  function fillExample(text) {
+    setQueryText(text);
+    textareaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    textareaRef.current?.focus({ preventScroll: true });
+  }
+
+  async function handleAnalyze(textArg) {
+    const text = typeof textArg === "string" ? textArg : queryText;
+    if (text.trim().length < 8) {
       setShake(true);
       setTimeout(() => setShake(false), 900);
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      const data = extract(queryText, lang);
-      setExtracted(data);
-      setLoading(false);
-      unlockUpTo(2);
-    }, 900);
+    let result;
+    try {
+      result = await api("analyze", { method: "POST", body: { text, lang } });
+    } catch {
+      result = analyzeRules(text, lang);
+    }
+    const base = CATEGORIES[result.category.key] || CATEGORIES.general;
+    setExtracted(result.extracted);
+    setCategory({ ...base, confidence: result.category.confidence, level: result.category.level, reason: result.category.reason, method: result.category.method });
+    setAnalysis({
+      method: result.method,
+      summary: result.extracted.summary,
+      urgency: result.extracted.urgency,
+      clarifyingQuestion: result.clarifyingQuestion,
+      keyDateMeaning: result.extracted.keyDateMeaning,
+    });
+    setKeyDate(result.extracted.incidentDate || null);
+    // A new analysis invalidates guidance ticks and the drafted document.
+    setGuidanceDone([]);
+    setDocument(null);
+    setLoading(false);
+    unlockUpTo(2);
+  }
+
+  function handleClarify() {
+    const answer = clarifyAnswer.trim();
+    if (!answer) return;
+    const next = `${queryText.trim()}\n${analysis.clarifyingQuestion} ${answer}`;
+    setQueryText(next);
+    setClarifyAnswer("");
+    handleAnalyze(next);
   }
 
   function handleContinue() {
@@ -90,6 +114,7 @@ export default function Step1Query() {
       <div className="query-panel">
         <textarea
           id="queryInput"
+          ref={textareaRef}
           value={queryText}
           onChange={(e) => setQueryText(e.target.value)}
           placeholder={t.placeholder1}
@@ -117,6 +142,29 @@ export default function Step1Query() {
               <div className="s">{t.resultS}</div>
             </div>
           </div>
+
+          {analysis && (
+            <div className="ai-read">
+              <div className="ai-read-head">
+                <span className={`method-badge ${analysis.method}`}>{analysis.method === "ai" ? at.byAi : at.byRules}</span>
+                {analysis.urgency && <span className={`urgency u-${analysis.urgency}`}>{at.urgency[analysis.urgency]}</span>}
+              </div>
+              {analysis.summary && <p className="ai-summary"><span>{at.summary}:</span> {analysis.summary}</p>}
+              {extracted.incidentDate && (
+                <p className="ai-date"><span>{at.keyDate}:</span> {new Date(extracted.incidentDate + "T00:00:00").toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" })}{analysis.keyDateMeaning ? ` (${analysis.keyDateMeaning})` : ""}</p>
+              )}
+              {analysis.clarifyingQuestion && (
+                <div className="clarify">
+                  <label htmlFor="clarify">{at.clarify}: <strong>{analysis.clarifyingQuestion}</strong></label>
+                  <div className="clarify-row">
+                    <input id="clarify" value={clarifyAnswer} onChange={(e) => setClarifyAnswer(e.target.value)} placeholder={at.answerPh}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleClarify(); }} />
+                    <button type="button" className="btn-secondary" onClick={handleClarify} disabled={loading || !clarifyAnswer.trim()}>{at.reanalyze}</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="extract-grid">
             <div className="extract-card">
@@ -146,6 +194,26 @@ export default function Step1Query() {
           </div>
         </div>
       )}
+
+      <section className="hint-section">
+        <h2>{t.hintTitle}</h2>
+        <p className="hint-sub">{t.hintSub}</p>
+        <div className="hint-grid">
+          {EXAMPLE_ISSUES.map((cat) => (
+            <div className="hint-card" key={cat.key}>
+              <h3>{cat.title[lang]}</h3>
+              <p className="hint-desc">{cat.desc[lang]}</p>
+              <div className="hint-examples">
+                {cat.examples.map((ex, i) => (
+                  <button type="button" className="hint-ex" key={i} onClick={() => fillExample(ex[lang])}>
+                    “{ex[lang]}”
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </>
   );
 }
